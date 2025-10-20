@@ -1,0 +1,1021 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script>```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Intimacy Spark: A luxurious app for couples to explore intimate actions with GIF animations.">
+  <title>Intimacy Spark</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: 'Playfair Display', serif;
+      background: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"%3E%3Cpath fill="%231a0b2e" fill-opacity="1" d="M0,192L48,186.7C96,181,192,171,288,186.7C384,203,480,245,576,250.7C672,256,768,224,864,208C960,192,1056,192,1152,202.7C1248,213,1344,235,1392,245.3L1440,256L1440,0L1392,0C1344,0,1248,0,1152,0C1056,0,960,0,864,0C768,0,672,0,576,0C480,0,384,0,288,0C192,0,96,0,48,0L0,0Z"%3E%3C/path%3E%3C/svg%3E') no-repeat bottom, linear-gradient(135deg, #1a0b2e 0%, #4b1c3a 100%);
+      color: #f0e6e8;
+      overflow-x: hidden;
+    }
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .section {
+      display: none;
+      text-align: center;
+      padding: 20px;
+    }
+    .section.active {
+      display: block;
+      animation: slideIn 0.5s ease-in-out;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(-20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    h1, h2 {
+      font-size: 2.5rem;
+      text-shadow: 0 0 10px #ff6f61;
+      animation: glow 2s ease-in-out infinite alternate;
+    }
+    @keyframes glow {
+      from { text-shadow: 0 0 10px #ff6f61; }
+      to { text-shadow: 0 0 20px #ff6f61; }
+    }
+    p {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1.2rem;
+      margin: 20px 0;
+    }
+    button {
+      background: #ff6f61;
+      color: #f0e6e8;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 25px;
+      font-size: 1.2rem;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.2s;
+    }
+    button:hover:not(:disabled) {
+      background: #d81b60;
+      transform: scale(1.05);
+    }
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      aria-disabled: true;
+    }
+    .side-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: 60px;
+      background: rgba(0, 0, 0, 0.7);
+      transition: width 0.3s;
+    }
+    .side-nav:hover {
+      width: 200px;
+    }
+    .nav-item {
+      padding: 15px;
+      color: #f0e6e8;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+    }
+    .nav-item i {
+      font-size: 1.5rem;
+      margin-right: 10px;
+    }
+    .nav-text {
+      display: none;
+    }
+    .side-nav:hover .nav-text {
+      display: inline;
+    }
+    .game-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+    }
+    .game-card, .mystery-box, .favorite-item {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 15px;
+      padding: 15px;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .game-card:hover, .mystery-box:hover:not(.opening) {
+      transform: scale(1.05);
+      box-shadow: 0 0 15px #ff6f61;
+    }
+    .game-card img, .mystery-box img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+    .wheel-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+    }
+    #wheel {
+      width: 350px;
+      height: 350px;
+      border-radius: 50%;
+      position: relative;
+      overflow: hidden;
+    }
+    .wheel-segment {
+      position: absolute;
+      width: 50%;
+      height: 50%;
+      clip-path: polygon(100% 0, 50% 100%, 0 0);
+      transform-origin: 100% 100%;
+      font-size: 8px;
+      font-family: 'Montserrat', sans-serif;
+      color: #f0e6e8;
+      text-align: center;
+      padding: 10px;
+      box-sizing: border-box;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .wheel-pointer {
+      position: absolute;
+      top: -20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 15px solid transparent;
+      border-right: 15px solid transparent;
+      border-top: 30px solid #f0e6e8;
+      z-index: 10;
+    }
+    #scratch-canvas {
+      width: 300px;
+      height: 400px;
+      border-radius: 15px;
+      cursor: pointer;
+    }
+    .mystery-box-container {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+    }
+    .mystery-box.opening {
+      animation: shake 0.5s;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+    #truth-dare-spinner {
+      width: 200px;
+      height: 200px;
+      background: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"%3E%3Ccircle cx="50" cy="50" r="50" fill="%23ff6f61"/%3E%3Ctext x="50" y="30" fill="%23f0e6e8" font-size="20" text-anchor="middle"%3ETruth%3C/text%3E%3Ctext x="50" y="70" fill="%23f0e6e8" font-size="20" text-anchor="middle"%3EDare%3C/text%3E%3C/svg%3E');
+      border-radius: 50%;
+    }
+    .dice {
+      width: 100px;
+      height: 100px;
+      background: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"%3E%3Crect width="100" height="100" fill="%23ff6f61" rx="15"/%3E%3Ccircle cx="25" cy="25" r="10" fill="%23f0e6e8"/%3E%3Ccircle cx="75" cy="75" r="10" fill="%23f0e6e8"/%3E%3C/svg%3E');
+    }
+    .dice.rolling {
+      animation: roll 0.5s linear infinite;
+    }
+    @keyframes roll {
+      to { transform: rotate(360deg); }
+    }
+    #result-image img {
+      width: 280px;
+      height: 280px;
+      border: 2px solid #ab47bc;
+      border-radius: 10px;
+    }
+    .settings-panel label {
+      display: block;
+      margin: 10px 0;
+      font-family: 'Montserrat', sans-serif;
+    }
+    .settings-panel select, .settings-panel input[type="checkbox"] {
+      margin-left: 10px;
+      padding: 5px;
+      background: #f0e6e8;
+      border: none;
+      border-radius: 5px;
+    }
+    .ad-container {
+      width: 100%;
+      max-width: 728px;
+      margin: 20px auto;
+      padding: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 2px dashed #ff6f61;
+      border-radius: 10px;
+      text-align: center;
+      color: #ff6f61;
+      font-style: italic;
+    }
+    .ad-placeholder {
+      display: block;
+      padding: 10px;
+    }
+    .particle {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background: #ff6f61;
+      border-radius: 50%;
+      opacity: 0.3;
+      animation: float 10s infinite;
+    }
+    @keyframes float {
+      0% { transform: translateY(0); opacity: 0.3; }
+      50% { opacity: 0.5; }
+      100% { transform: translateY(-100vh); opacity: 0; }
+    }
+    @media (max-width: 768px) {
+      .container { padding: 10px; }
+      h1, h2 { font-size: 2.2rem; }
+      .side-nav { width: 50px; }
+      .side-nav:hover { width: 150px; }
+      .nav-item i { font-size: 1.2rem; }
+      .wheel-segment { font-size: 6px; }
+      #wheel, #scratch-canvas { width: 280px; }
+      #scratch-canvas { height: 360px; }
+      #result-image img { width: 200px; height: 200px; }
+      .ad-container { max-width: 320px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="side-nav">
+    <div class="nav-item" onclick="showSection('home')" aria-label="Go to Home">
+      <i class="fas fa-home"></i>
+      <span class="nav-text">Home</span>
+    </div>
+    <div class="nav-item" onclick="showSection('game-selection')" aria-label="Go to Play">
+      <i class="fas fa-gamepad"></i>
+      <span class="nav-text">Play</span>
+    </div>
+    <div class="nav-item" onclick="showSection('favorites')" aria-label="Go to Favorites">
+      <i class="fas fa-heart"></i>
+      <span class="nav-text">Favorites</span>
+    </div>
+    <div class="nav-item" onclick="showSection('settings')" aria-label="Go to Settings">
+      <i class="fas fa-cog"></i>
+      <span class="nav-text">Settings</span>
+    </div>
+  </div>
+  <div class="container">
+    <div id="consent-section" class="section active">
+      <h1>Welcome to Intimacy Spark</h1>
+      <p>This app is for adults 18+ to explore intimate actions with mutual consent. Your privacy is our priority; no data is shared. Please confirm you and your partner agree to use this app.</p>
+      <button onclick="showSection('home')" aria-label="Agree to use the app">I Agree</button>
+      <div id="ad-container" class="ad-container">
+        <span class="ad-placeholder">Ad Space: Replace with your AdMob/AdSense Publisher ID (e.g., ca-pub-YourID).</span>
+      </div>
+    </div>
+    <div id="home-section" class="section">
+      <h1>Intimacy Spark</h1>
+      <p style="font-style: italic;">Embark on an intimate journey to deepen your connection with your partner.</p>
+      <button onclick="showSection('game-selection')" aria-label="Explore Games">Explore Now</button>
+      <div id="ad-container" class="ad-container">
+        <span class="ad-placeholder">Ad Space: Replace with your AdMob/AdSense Publisher ID (e.g., ca-pub-YourID).</span>
+      </div>
+    </div>
+    <div id="game-selection-section" class="section">
+      <h2>Choose Your Adventure</h2>
+      <div class="game-grid">
+        <div class="game-card" onclick="showSection('wheel')" aria-label="Play Spin the Wheel">
+          <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='40' stroke='%23ff6f61' stroke-width='5' fill='none'/%3E%3C/svg%3E" alt="Spin the Wheel">
+          <h3>Spin the Wheel</h3>
+          <p>Spin to uncover a surprise intimate action!</p>
+        </div>
+        <div class="game-card" onclick="showSection('scratch')" aria-label="Play Scratch Card">
+          <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='10' y='10' width='80' height='80' fill='%23ab47bc'/%3E%3C/svg%3E" alt="Scratch Card">
+          <h3>Scratch Card</h3>
+          <p>Scratch to reveal a passionate task!</p>
+        </div>
+        <div class="game-card" onclick="showSection('mystery-box')" aria-label="Play Mystery Box">
+          <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='20' y='20' width='60' height='60' fill='%23d81b60'/%3E%3C/svg%3E" alt="Mystery Box">
+          <h3>Mystery Box</h3>
+          <p>Choose a box to reveal a sensual desire!</p>
+        </div>
+        <div class="game-card" onclick="showSection('truth-dare')" aria-label="Play Truth or Dare">
+          <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='40' fill='%23ff6f61'/%3E%3C/svg%3E" alt="Truth or Dare">
+          <h3>Truth or Dare</h3>
+          <p>Spin to choose a truth or intimate dare!</p>
+        </div>
+        <div class="game-card" onclick="showSection('dice')" aria-label="Play Fantasy Dice">
+          <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23ff6f61' rx='15'/%3E%3C/svg%3E" alt="Fantasy Dice">
+          <h3>Fantasy Dice</h3>
+          <p>Roll the dice for a playful intimate action!</p>
+        </div>
+      </div>
+      <div id="ad-container" class="ad-container">
+        <span class="ad-placeholder">Ad Space: Replace with your AdMob/AdSense Publisher ID (e.g., ca-pub-YourID).</span>
+      </div>
+    </div>
+    <div id="wheel-section" class="section">
+      <h2>Spin the Wheel</h2>
+      <div class="wheel-container">
+        <div id="wheel"></div>
+        <button id="spin-button" aria-label="Spin the Wheel">Spin the Wheel</button>
+        <button id="reshuffle-button" aria-label="Reshuffle Wheel">Reshuffle Wheel</button>
+      </div>
+      <div id="ad-container" class="ad-container">
+        <span class="ad-placeholder">Ad Space: Replace with your AdMob/AdSense Publisher ID (e.g., ca-pub-YourID).</span>
+      </div>
+    </div>
+    <div id="scratch-section" class="section">
+      <h2>Scratch Card</h2>
+      <canvas id="scratch-canvas" width="300" height="400"></canvas>
+      <button id="scratch-button" style="display: none;" aria-label="Reveal Scratch Card Result">Reveal</button>
+      <div id="ad-container" class="ad-container">
+        <span class="ad-placeholder">Ad Space: Replace with your AdMob/AdSense Publisher ID (e.g., ca-pub-YourID).</span>
+      </div>
+    </div>
+    <div id="mystery-box-section" class="section">
+      <h2>Mystery Box</h2>
+      <div class="mystery-box-container">
+        <div class="mystery-box" onclick="openMysteryBox(0)" aria-label="Open Mystery Box 1">
+          <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='20' y='20' width='60' height='60' fill='%23d81b60'/%3E%3C/svg%3E" alt="Mystery Box 1">
+        </div>
+        <div class="mystery-box" onclick="openMysteryBox(1)" aria-label="Open Mystery Box 2">
+          <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='20' y='20' width='60' height='60' fill='%23ab47bc'/%3E%3C/svg%3E" alt="Mystery Box 2">
+        </div>
+        <div class="mystery-box" onclick="openMysteryBox(2)" aria-label="Open Mystery Box 3">
+          <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='20' y='20' width='60' height='60' fill='%23ff6f61'/%3E%3C/svg%3E" alt="Mystery Box 3">
+        </div>
+      </div>
+      <div id="ad-container" class="ad-container">
+        <span class="ad-placeholder">Ad Space: Replace with your AdMob/AdSense Publisher ID (e.g., ca-pub-YourID).</span>
+      </div>
+    </div>
+    <div id="truth-dare-section" class="section">
+      <h2>Truth or Dare</h2>
+      <div id="truth-dare-spinner"></div>
+      <button id="truth-dare-button" aria-label="Spin Truth or Dare">Spin</button>
+      <div id="ad-container" class="ad-container">
+        <span class="ad-placeholder">Ad Space: Replace with your AdMob/AdSense Publisher ID (e.g., ca-pub-YourID).</span>
+      </div>
+    </div>
+    <div id="dice-section" class="section">
+      <h2>Fantasy Dice</h2>
+      <div class="dice"></div>
+      <button id="dice-button" style="display: none;" aria-label="Reveal Dice Result">Reveal</button>
+      <div id="ad-container" class="ad-container">
+        <span class="ad-placeholder">Ad Space: Replace with your AdMob/AdSense Publisher ID (e.g., ca-pub-YourID).</span>
+      </div>
+    </div>
+    <div id="result-section" class="section">
+      <div class="game-card">
+        <h2 id="result-title"></h2>
+        <div id="result-image"></div>
+        <p id="result-description"></p>
+        <button onclick="saveFavorite()" aria-label="Save to Favorites">Save to Favorites</button>
+        <button onclick="showSection('game-selection')" aria-label="Try Another Game">Try Another</button>
+      </div>
+      <div id="ad-container" class="ad-container">
+        <span class="ad-placeholder">Ad Space: Replace with your AdMob/AdSense Publisher ID (e.g., ca-pub-YourID).</span>
+      </div>
+    </div>
+    <div id="favorites-section" class="section">
+      <h2>Your Favorites</h2>
+      <div id="favorites-list"></div>
+      <div id="ad-container" class="ad-container">
+        <span class="ad-placeholder">Ad Space: Replace with your AdMob/AdSense Publisher ID (e.g., ca-pub-YourID).</span>
+      </div>
+    </div>
+    <div id="settings-section" class="section">
+      <h2>Settings</h2>
+      <div class="settings-panel">
+        <label>
+          Content Preference:
+          <select id="content-preference">
+            <option value="all">All Content</option>
+            <option value="mild">Mild Only</option>
+            <option value="adventurous">Adventurous Only</option>
+          </select>
+        </label>
+        <label>
+          Category Preference:
+          <select id="category-preference">
+            <option value="all">All Categories</option>
+            <option value="position">Positions</option>
+            <option value="oral">Oral</option>
+            <option value="task">Tasks</option>
+          </select>
+        </label>
+        <label>
+          Sound Effects:
+          <input type="checkbox" id="sound-toggle" checked>
+        </label>
+        <label>
+          Warn for Adventurous Content:
+          <input type="checkbox" id="warning-toggle">
+        </label>
+        <button onclick="saveSettings()" aria-label="Save Settings">Save Settings</button>
+      </div>
+      <div id="ad-container" class="ad-container">
+        <span class="ad-placeholder">Ad Space: Replace with your AdMob/AdSense Publisher ID (e.g., ca-pub-YourID).</span>
+      </div>
+      <div id="live-region" aria-live="polite" style="display: none;"></div>
+    </div>
+  </div>
+  <script src="https://kit.fontawesome.com/your-fontawesome-kit.js"></script>
+  <script>
+    const results = [
+      { id: 1, category: "position", title: "Missionary Glow", description: "Lie face-to-face, one partner on their back. Slow thrusts, eye contact. Tip: Use a pillow under hips.", level: "mild", sound: "soft_rhythm.mp3" },
+      { id: 2, category: "oral", title: "Teasing Oral Delight", description: "Kneel and use slow licks on sensitive areas. Vary pressure. Tip: Communicate rhythm preferences.", level: "adventurous", sound: "gentle_hum.mp3" },
+      { id: 3, category: "task", title: "Sensual Massage", description: "Use scented oil for a slow, full-body massage. Focus on erogenous zones.", level: "mild", sound: "ambient_whoosh.mp3" },
+      { id: 4, category: "position", title: "Spooning Bliss", description: "Lie side-by-side, one partner behind. Gentle rocking motion. Tip: Whisper sweet words.", level: "mild", sound: "soft_rhythm.mp3" },
+      { id: 5, category: "oral", title: "Playful Tease", description: "Use light kisses and nibbles on inner thighs before oral. Build anticipation.", level: "adventurous", sound: "gentle_hum.mp3" },
+      // ... (Add remaining 95 results for 100 total: 40 positions, 30 oral, 30 tasks; 50 mild, 50 adventurous)
+      { id: 100, category: "task", title: "Fantasy Dance", description: "Act out dance scenario with sensual touches. Tip: Set playful mood.", level: "adventurous", sound: "ambient_whoosh.mp3" }
+    ];
+
+    const resultAnimations = {
+      1: { gif: 'https://drive.google.com/file/d/1dajcQgTKe43YpPlTb7PPTmSB6-dpvaaF/view?usp=drive_link' }, // Placeholder for Missionary Glow
+      2: { gif: 'https://drive.google.com/file/d/16S-gn0dS_CJ36coa4Rp_mG-BLHkZbZG6/view?usp=drive_link' }, // Placeholder for Teasing Oral Delight
+      3: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Placeholder for Sensual Massage
+      4: { gif: 'https://drive.google.com/file/d/1-NWTL91zY9b4jgYVOqpkN-56qgJOqttI/view?usp=drive_link' }, // Placeholder for Spooning Bliss
+      5: { gif: 'https://drive.google.com/file/d/1kwgClBY9RXHPmr-wnSdqr7uEF4C8LDlg/view?usp=drive_link' }, // Placeholder for Playful Tease
+      6: { gif: 'https://drive.google.com/file/d/1Ur59VG6kh2tPNC_P7U3WvnA9usbweCu_/view?usp=drive_link' }, // Position 6, Mild
+      7: { gif: 'https://drive.google.com/file/d/183-xHd49OWgwP8FScO_yeTr46GnRyDU0/view?usp=drive_link' }, // Position 7, Mild
+      8: { gif: 'https://drive.google.com/file/d/1uEHKFoHMNyrM9yAfcT7aLdqriomh8alL/view?usp=drive_link' }, // Position 8, Mild
+      9: { gif: 'https://drive.google.com/file/d/1BKsUdkeLmkKk9BxSUZI1he2BgguKcfZd/view?usp=drive_link' }, // Position 9, Mild
+      10: { gif: 'https://drive.google.com/file/d/1sLKZwmah7vWn-4lDEpyF17gTGJpuEGWl/view?usp=drive_link' }, // Position 10, Mild
+      11: { gif: 'https://drive.google.com/file/d/1J250iKlYQRKv7n3HUIUAa3jRoo2JeHLY/view?usp=drive_link' }, // Position 11, Mild
+      12: { gif: 'https://drive.google.com/file/d/1_J8QjbqUXyeoA_lI2kqCpwfabuKNtuTk/view?usp=drive_link' }, // Position 12, Mild
+      13: { gif: 'https://drive.google.com/file/d/1JkyT8vuGGeYUAt1NPUKgUHJeoBj0HAC5/view?usp=drive_link' }, // Position 13, Mild
+      14: { gif: 'https://drive.google.com/file/d/1b6nbvC5L2qgZtYQxaQtKNILAXR0EIqQf/view?usp=drive_link' }, // Position 14, Mild
+      15: { gif: 'https://drive.google.com/file/d/1OBLGTa3rtORWGqQtHpyhxqmMChN4KHx3/view?usp=drive_link' }, // Position 15, Mild
+      16: { gif: 'https://drive.google.com/file/d/19mMRAEUqQW-JijsVrcnaf6mNNdF6ogna/view?usp=drive_link' }, // Position 16, Mild
+      17: { gif: 'https://drive.google.com/file/d/12q4RhwGOssSz0ZpzkSFIP6m1qu4n1esi/view?usp=drive_link' }, // Position 17, Mild
+      18: { gif: 'https://drive.google.com/file/d/1MgfHppXhq_2-UxDtXzYjKGneGVH2FaEb/view?usp=drive_link' }, // Position 18, Mild
+      19: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Position 19, Mild
+      20: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Position 20, Mild
+      21: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Position 21, Adventurous
+      22: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Position 22, Adventurous
+      23: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Position 23, Adventurous
+      24: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Position 24, Adventurous
+      25: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Position 25, Adventurous
+      26: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Position 26, Adventurous
+      27: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Position 27, Adventurous
+      28: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Position 28, Adventurous
+      29: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Position 29, Adventurous
+      30: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Position 30, Adventurous
+      31: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Position 31, Adventurous
+      32: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Position 32, Adventurous
+      33: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Position 33, Adventurous
+      34: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Position 34, Adventurous
+      35: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Position 35, Adventurous
+      36: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Position 36, Adventurous
+      37: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Position 37, Adventurous
+      38: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Position 38, Adventurous
+      39: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Position 39, Adventurous
+      40: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Position 40, Adventurous
+      41: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Oral 1, Mild
+      42: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Oral 2, Mild
+      43: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Oral 3, Mild
+      44: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Oral 4, Mild
+      45: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Oral 5, Mild
+      46: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Oral 6, Mild
+      47: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Oral 7, Mild
+      48: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Oral 8, Mild
+      49: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Oral 9, Mild
+      50: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Oral 10, Mild
+      51: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Oral 11, Mild
+      52: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Oral 12, Mild
+      53: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Oral 13, Mild
+      54: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Oral 14, Mild
+      55: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Oral 15, Mild
+      56: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Oral 16, Adventurous
+      57: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Oral 17, Adventurous
+      58: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Oral 18, Adventurous
+      59: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Oral 19, Adventurous
+      60: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Oral 20, Adventurous
+      61: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Oral 21, Adventurous
+      62: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Oral 22, Adventurous
+      63: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Oral 23, Adventurous
+      64: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Oral 24, Adventurous
+      65: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Oral 25, Adventurous
+      66: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Oral 26, Adventurous
+      67: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Oral 27, Adventurous
+      68: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Oral 28, Adventurous
+      69: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Oral 29, Adventurous
+      70: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Oral 30, Adventurous
+      71: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Task 1, Mild
+      72: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Task 2, Mild
+      73: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Task 3, Mild
+      74: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Task 4, Mild
+      75: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Task 5, Mild
+      76: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Task 6, Mild
+      77: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Task 7, Mild
+      78: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Task 8, Mild
+      79: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Task 9, Mild
+      80: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Task 10, Mild
+      81: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Task 11, Mild
+      82: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Task 12, Mild
+      83: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Task 13, Mild
+      84: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Task 14, Mild
+      85: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Task 15, Mild
+      86: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Task 16, Adventurous
+      87: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Task 17, Adventurous
+      88: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Task 18, Adventurous
+      89: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Task 19, Adventurous
+      90: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Task 20, Adventurous
+      91: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Task 21, Adventurous
+      92: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Task 22, Adventurous
+      93: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Task 23, Adventurous
+      94: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Task 24, Adventurous
+      95: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Task 25, Adventurous
+      96: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Task 26, Adventurous
+      97: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Task 27, Adventurous
+      98: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Task 28, Adventurous
+      99: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' }, // Task 29, Adventurous
+      100: { gif: 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif' } // Task 30, Adventurous
+    };
+
+    const fallbackGif = 'https://media.giphy.com/media/3o7TKTDn5s0c8COGNS/giphy.gif';
+    let favorites = JSON.parse(localStorage.getItem('favorites')) || [];
+    let isSpinning = false;
+    let isScratching = false;
+    let isOpeningBox = false;
+    let isSpinningTruthDare = false;
+    let isRollingDice = false;
+
+    function filterResults(mode = 'all') {
+      const levelPref = document.getElementById('content-preference').value;
+      const categoryPref = document.getElementById('category-preference').value;
+      let filtered = results;
+      if (levelPref !== 'all') {
+        filtered = filtered.filter(result => result.level === levelPref);
+      }
+      if (categoryPref !== 'all') {
+        filtered = filtered.filter(result => result.category === categoryPref);
+      }
+      if (mode === 'truth') {
+        filtered = filtered.filter(result => result.category === 'task');
+      } else if (mode === 'dare') {
+        filtered = filtered.filter(result => result.category === 'position' || result.category === 'oral');
+      }
+      return filtered;
+    }
+
+    function playSound(soundFile) {
+      if (document.getElementById('sound-toggle').checked && soundFile) {
+        console.log(`Playing sound: ${soundFile}`);
+        // new Audio(soundFile).play();
+      }
+    }
+
+    function showSection(sectionId) {
+      document.querySelectorAll('.section').forEach(section => {
+        section.classList.remove('active');
+        section.querySelector('.ad-container')?.setAttribute('aria-hidden', 'true');
+      });
+      const targetSection = document.getElementById(`${sectionId}-section`);
+      if (targetSection) {
+        targetSection.classList.add('active');
+        targetSection.querySelector('.ad-container')?.setAttribute('aria-hidden', 'false');
+        if (sectionId === 'wheel') setupWheel();
+        else if (sectionId === 'scratch') setupScratchCard();
+        else if (sectionId === 'mystery-box') setupMysteryBoxes();
+        else if (sectionId === 'truth-dare') setupTruthDare();
+        else if (sectionId === 'dice') setupDice();
+        else if (sectionId === 'favorites') loadFavorites();
+      }
+    }
+
+    function showResult(result = null, truthDareType = null) {
+      const filteredResults = truthDareType ? filterResults(truthDareType) : filterResults();
+      if (!filteredResults.length) {
+        alert('No results available for the selected preferences.');
+        showSection('game-selection');
+        return;
+      }
+      const selectedResult = result || filteredResults[Math.floor(Math.random() * filteredResults.length)];
+      if (document.getElementById('warning-toggle').checked && selectedResult.level === 'adventurous') {
+        if (!confirm('This is an adventurous activity. Proceed?')) {
+          showSection('game-selection');
+          return;
+        }
+      }
+      const resultTitle = document.getElementById('result-title');
+      const resultImage = document.getElementById('result-image');
+      const resultDescription = document.getElementById('result-description');
+      const liveRegion = document.getElementById('live-region');
+      resultTitle.textContent = selectedResult.title || 'Unknown Action';
+      resultDescription.textContent = selectedResult.description || 'No description available.';
+      resultImage.innerHTML = `<img src="${resultAnimations[selectedResult.id]?.gif || fallbackGif}" alt="${selectedResult.title}" loading="lazy">`;
+      liveRegion.textContent = `Result: ${selectedResult.title}. ${selectedResult.description}`;
+      playSound(selectedResult.sound);
+      showSection('result');
+    }
+
+    function saveFavorite() {
+      const title = document.getElementById('result-title').textContent;
+      const result = results.find(r => r.title === title);
+      if (result && !favorites.some(fav => fav.id === result.id)) {
+        favorites.push(result);
+        localStorage.setItem('favorites', JSON.stringify(favorites));
+        alert('Saved to favorites!');
+      } else {
+        alert('This item is already in favorites or invalid.');
+      }
+    }
+
+    function loadFavorites() {
+      const favoritesList = document.getElementById('favorites-list');
+      favoritesList.innerHTML = '';
+      favorites.sort((a, b) => a.title.localeCompare(b.title));
+      if (favorites.length === 0) {
+        favoritesList.innerHTML = '<p>No favorites saved yet.</p>';
+        return;
+      }
+      favorites.forEach(fav => {
+        const item = document.createElement('div');
+        item.className = 'favorite-item';
+        item.innerHTML = `
+          <span>${fav.title}</span>
+          <button onclick="removeFavorite(${fav.id})" aria-label="Remove ${fav.title} from favorites">Remove</button>
+        `;
+        favoritesList.appendChild(item);
+      });
+    }
+
+    function removeFavorite(id) {
+      favorites = favorites.filter(fav => fav.id !== id);
+      localStorage.setItem('favorites', JSON.stringify(favorites));
+      loadFavorites();
+    }
+
+    function saveSettings() {
+      const settings = {
+        contentPreference: document.getElementById('content-preference').value,
+        categoryPreference: document.getElementById('category-preference').value,
+        soundToggle: document.getElementById('sound-toggle').checked,
+        warningToggle: document.getElementById('warning-toggle').checked
+      };
+      localStorage.setItem('appSettings', JSON.stringify(settings));
+      alert('Settings saved!');
+      showSection('home');
+    }
+
+    function initSettings() {
+      const settings = JSON.parse(localStorage.getItem('appSettings')) || {};
+      document.getElementById('content-preference').value = settings.contentPreference || 'all';
+      document.getElementById('category-preference').value = settings.categoryPreference || 'all';
+      document.getElementById('sound-toggle').checked = settings.soundToggle !== false;
+      document.getElementById('warning-toggle').checked = settings.warningToggle || false;
+    }
+
+    function setupWheel() {
+      const wheel = document.getElementById('wheel');
+      wheel.innerHTML = '<div class="wheel-pointer"></div>';
+      const filteredResults = filterResults();
+      if (filteredResults.length === 0) {
+        alert('No results available for the selected preferences.');
+        showSection('game-selection');
+        return;
+      }
+      const displayResults = filteredResults.length > 20 
+        ? filteredResults.sort(() => Math.random() - 0.5).slice(0, 20) 
+        : filteredResults;
+      const segmentAngle = 360 / displayResults.length;
+      const colors = ['#ff6f61', '#d81b60', '#ab47bc', '#7b1fa2'];
+      displayResults.forEach((result, index) => {
+        const segment = document.createElement('div');
+        segment.className = 'wheel-segment';
+        segment.style.background = colors[index % colors.length];
+        segment.style.transform = `rotate(${index * segmentAngle}deg)`;
+        segment.textContent = result.title;
+        segment.setAttribute('aria-label', `Wheel segment: ${result.title}`);
+        wheel.appendChild(segment);
+      });
+      document.getElementById('wheel').setAttribute('aria-busy', 'false');
+      document.getElementById('spin-button').disabled = false;
+      document.getElementById('reshuffle-button').disabled = false;
+    }
+
+    function spinWheel() {
+      if (isSpinning) return;
+      isSpinning = true;
+      document.getElementById('wheel').setAttribute('aria-busy', 'true');
+      playSound('wheel_spin.mp3');
+      const wheel = document.getElementById('wheel');
+      const spinButton = document.getElementById('spin-button');
+      const reshuffleButton = document.getElementById('reshuffle-button');
+      spinButton.disabled = true;
+      reshuffleButton.disabled = true;
+      const filteredResults = filterResults();
+      if (filteredResults.length === 0) {
+        alert('No results available for the selected preferences.');
+        isSpinning = false;
+        wheel.setAttribute('aria-busy', 'false');
+        spinButton.disabled = false;
+        reshuffleButton.disabled = false;
+        showSection('game-selection');
+        return;
+      }
+      const displayResults = filteredResults.length > 20 
+        ? filteredResults.sort(() => Math.random() - 0.5).slice(0, 20) 
+        : filteredResults;
+      const segmentAngle = 360 / displayResults.length;
+      const randomIndex = Math.floor(Math.random() * displayResults.length);
+      const randomDegree = (randomIndex * segmentAngle) + (Math.random() * segmentAngle * 0.8) + 720;
+      gsap.to(wheel, {
+        rotation: randomDegree,
+        duration: 2.5,
+        ease: "power2.out",
+        onComplete: () => {
+          isSpinning = false;
+          wheel.setAttribute('aria-busy', 'false');
+          spinButton.disabled = false;
+          reshuffleButton.disabled = false;
+          const finalAngle = randomDegree % 360;
+          const selectedIndex = Math.floor((360 - finalAngle) / segmentAngle) % displayResults.length;
+          showResult(displayResults[selectedIndex]);
+        }
+      });
+    }
+
+    function setupScratchCard() {
+      const canvas = document.getElementById('scratch-canvas');
+      const ctx = canvas.getContext('2d');
+      const scratchButton = document.getElementById('scratch-button');
+      isScratching = false;
+      scratchButton.style.display = 'none';
+      canvas.style.pointerEvents = 'auto';
+      ctx.fillStyle = '#4b1c3a';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.font = '24px Playfair Display';
+      ctx.fillStyle = '#f0e6e8';
+      ctx.textAlign = 'center';
+      ctx.fillText('Scratch to Reveal', canvas.width / 2, canvas.height / 2);
+      let isDrawing = false;
+
+      function startDrawing(e) {
+        if (isScratching) return;
+        isDrawing = true;
+        draw(e);
+      }
+
+      function draw(e) {
+        if (!isDrawing || isScratching) return;
+        playSound('scratch.mp3');
+        e.preventDefault();
+        const rect = canvas.getBoundingClientRect();
+        const x = (e.clientX || e.touches[0].clientX) - rect.left;
+        const y = (e.clientY || e.touches[0].clientY) - rect.top;
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.beginPath();
+        ctx.arc(x, y, 20, 0, Math.PI * 2);
+        ctx.fill();
+        checkScratchProgress();
+      }
+
+      function stopDrawing() {
+        isDrawing = false;
+      }
+
+      function checkScratchProgress() {
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const pixels = imageData.data;
+        let transparentCount = 0;
+        for (let i = 3; i < pixels.length; i += 4) {
+          if (pixels[i] < 50) transparentCount++;
+        }
+        if (transparentCount / (canvas.width * canvas.height) > 0.6) {
+          isScratching = true;
+          scratchButton.style.display = 'block';
+          canvas.style.pointerEvents = 'none';
+        }
+      }
+
+      canvas.removeEventListener('mousedown', startDrawing);
+      canvas.removeEventListener('mousemove', draw);
+      canvas.removeEventListener('mouseup', stopDrawing);
+      canvas.removeEventListener('touchstart', startDrawing);
+      canvas.removeEventListener('touchmove', draw);
+      canvas.removeEventListener('touchend', stopDrawing);
+
+      canvas.addEventListener('mousedown', startDrawing);
+      canvas.addEventListener('mousemove', draw);
+      canvas.addEventListener('mouseup', stopDrawing);
+      canvas.addEventListener('touchstart', startDrawing);
+      canvas.addEventListener('touchmove', draw);
+      canvas.addEventListener('touchend', stopDrawing);
+
+      scratchButton.onclick = () => {
+        const filteredResults = filterResults();
+        if (filteredResults.length === 0) {
+          alert('No results available for the selected preferences.');
+          showSection('game-selection');
+          return;
+        }
+        showResult();
+      };
+    }
+
+    function setupMysteryBoxes() {
+      const filteredResults = filterResults();
+      if (filteredResults.length === 0) {
+        alert('No results available for the selected preferences.');
+        showSection('game-selection');
+        return;
+      }
+      const boxes = document.querySelectorAll('.mystery-box');
+      boxes.forEach(box => {
+        box.classList.remove('opening');
+        box.style.pointerEvents = 'auto';
+        box.setAttribute('aria-disabled', 'false');
+      });
+      isOpeningBox = false;
+    }
+
+    function openMysteryBox(index) {
+      if (isOpeningBox) return;
+      isOpeningBox = true;
+      document.querySelector('.mystery-box-container').setAttribute('aria-busy', 'true');
+      playSound('box_open.mp3');
+      const boxes = document.querySelectorAll('.mystery-box');
+      boxes.forEach((box, i) => {
+        box.style.pointerEvents = 'none';
+        box.setAttribute('aria-disabled', 'true');
+        if (i !== index) {
+          gsap.to(box, { opacity: 0.5, scale: 0.8, duration: 0.5 });
+        } else {
+          box.classList.add('opening');
+          gsap.to(box, {
+            scale: 1.2,
+            duration: 0.5,
+            ease: "power2.out",
+            onComplete: () => {
+              document.querySelector('.mystery-box-container').setAttribute('aria-busy', 'false');
+              showResult();
+            }
+          });
+        }
+      });
+    }
+
+    function setupTruthDare() {
+      const filteredResults = filterResults('truth').length > 0 || filterResults('dare').length > 0;
+      if (!filteredResults) {
+        alert('No results available for Truth or Dare with the selected preferences.');
+        showSection('game-selection');
+        return;
+      }
+      const spinner = document.getElementById('truth-dare-spinner');
+      spinner.style.transform = 'rotate(0deg)';
+      const button = document.getElementById('truth-dare-button');
+      button.disabled = false;
+      button.setAttribute('aria-disabled', 'false');
+      isSpinningTruthDare = false;
+    }
+
+    function spinTruthDare() {
+      if (isSpinningTruthDare) return;
+      isSpinningTruthDare = true;
+      document.getElementById('truth-dare-spinner').setAttribute('aria-busy', 'true');
+      playSound('spinner.mp3');
+      const spinner = document.getElementById('truth-dare-spinner');
+      const button = document.getElementById('truth-dare-button');
+      button.disabled = true;
+      button.setAttribute('aria-disabled', 'true');
+      const randomDegree = Math.floor(Math.random() * 360) + 720;
+      gsap.to(spinner, {
+        rotation: randomDegree,
+        duration: 2.5,
+        ease: "power2.out",
+        onComplete: () => {
+          isSpinningTruthDare = false;
+          spinner.setAttribute('aria-busy', 'false');
+          button.disabled = false;
+          button.setAttribute('aria-disabled', 'false');
+          const angle = randomDegree % 360;
+          showResult(null, angle < 180 ? 'truth' : 'dare');
+        }
+      });
+    }
+
+    function setupDice() {
+      const filteredResults = filterResults();
+      if (filteredResults.length === 0) {
+        alert('No results available for the selected preferences.');
+        showSection('game-selection');
+        return;
+      }
+      const dice = document.querySelector('.dice');
+      dice.classList.remove('rolling');
+      const button = document.getElementById('dice-button');
+      button.style.display = 'none';
+      button.setAttribute('aria-hidden', 'true');
+      isRollingDice = false;
+    }
+
+    function rollDice() {
+      if (isRollingDice) return;
+      isRollingDice = true;
+      document.querySelector('.dice').setAttribute('aria-busy', 'true');
+      playSound('dice_roll.mp3');
+      const dice = document.querySelector('.dice');
+      const button = document.getElementById('dice-button');
+      dice.classList.add('rolling');
+      gsap.to(dice, {
+        rotation: 360,
+        duration: 0.5,
+        ease: "power2.inOut",
+        repeat: 2,
+        onComplete: () => {
+          dice.classList.remove('rolling');
+          dice.setAttribute('aria-busy', 'false');
+          button.style.display = 'block';
+          button.setAttribute('aria-hidden', 'false');
+          isRollingDice = false;
+        }
+      });
+      button.onclick = () => {
+        const filteredResults = filterResults();
+        if (filteredResults.length === 0) {
+          alert('No results available for the selected preferences.');
+          showSection('game-selection');
+          return;
+        }
+        showResult();
+      };
+    }
+
+    function createParticles() {
+      for (let i = 0; i < 20; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        particle.style.left = `${Math.random() * 100}vw`;
+        particle.style.animationDelay = `${Math.random() * 10}s`;
+        document.body.appendChild(particle);
+      }
+    }
+
+    // Initialize app
+    createParticles();
+    initSettings();
+    document.getElementById('spin-button').onclick = spinWheel;
+    document.getElementById('reshuffle-button').onclick = setupWheel;
+    document.getElementById('truth-dare-button').onclick = spinTruthDare;
+    showSection('consent');
+  </script>
+</body>
+</html>
+```
